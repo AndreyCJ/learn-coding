@@ -1,0 +1,191 @@
+---
+title: "Top 5 frontend"
+description: "Приложение делится на логические слои, каждый слой отвечает только за свою задачу."
+tags:
+  - "arkhitektura"
+  - "top-5-frontend-arkhitektur"
+updatedAt: "2026-02-16"
+---
+## 1️⃣ **Layered Architecture (Слоистая архитектура)**
+
+### Суть
+
+Приложение делится на **логические слои**, каждый слой отвечает только за свою задачу.
+
+Типичные слои:
+
+- **UI (presentation)** — компоненты, шаблоны
+- **Business / Domain** — бизнес-логика
+- **Data / API** — работа с сервером
+- **Utils / Shared** — хелперы
+
+### Почему используется
+
+- легко понять новичкам
+- просто поддерживать
+- хорошо подходит для CRUD-сайтов и админок
+
+### Минусы
+
+- при росте проекта появляются **жёсткие зависимости**
+- сложно масштабировать команду
+
+📘  
+https://martinfowler.com/architecture/layered-architecture.html
+
+---
+
+## 2️⃣ **Feature-Sliced Design (FSD)**
+
+### Суть
+
+Архитектура строится **от бизнес-фич**, а не от типов файлов.
+Основные уровни:
+`app pages widgets features entities shared`
+Каждая фича — **самодостаточный модуль**.
+
+### Почему используется
+
+- идеально для **больших SPA**
+- хорошо ложится на **Vue 3 / React / Nuxt / Next**
+- масштабируется по командам
+
+### Минусы
+
+- требует дисциплины
+- сложнее для новичков
+
+📘  
+[https://feature-sliced.design](https://feature-sliced.design)  
+[https://github.com/feature-sliced/documentation](https://github.com/feature-sliced/documentation)
+
+---
+
+## 3️⃣ **Component-Driven Architecture**
+
+### Суть
+
+Приложение строится **вокруг компонентов**, как вокруг атомов.
+Часто используется вместе с:
+
+- Design System
+- Storybook
+- Atomic Design (atoms / molecules / organisms)
+
+### Почему используется
+
+- переиспользуемость
+- единый UI по всему продукту
+- удобно для дизайн-ориентированных команд
+
+### Минусы
+
+- без правил легко превращается в «свалку компонентов»
+- бизнес-логика может размазаться
+
+📘  
+https://storybook.js.org/docs/react/get-started/why-storybook  
+[https://bradfrost.com/blog/post/atomic-web-design/](https://bradfrost.com/blog/post/atomic-web-design/)
+
+---
+
+## 4️⃣ **Micro-Frontend Architecture**
+
+### Суть
+
+Фронтенд делится на **независимые приложения**, которые:
+
+- разрабатываются отдельно
+- деплоятся отдельно
+- могут использовать разные фреймворки
+
+Пример:
+
+- header — одна команда
+- checkout — другая
+- profile — третья
+
+### Почему используется
+
+- огромные продукты
+- много команд
+- независимые релизы
+
+### Минусы
+
+- высокая сложность
+- инфраструктурные расходы
+- не нужна для маленьких проектов
+
+📘  
+[https://micro-frontends.org](https://micro-frontends.org)  
+[https://martinfowler.com/articles/micro-frontends.html](https://martinfowler.com/articles/micro-frontends.html)
+
+---
+
+## 5️⃣ **Isomorphic / Universal Architecture (SSR + CSR)**
+
+### Суть
+
+Код работает **и на сервере, и в браузере**.
+
+Типичные фреймворки:
+
+- Nuxt
+- Next
+- Remix
+
+Комбинация:
+
+- SSR — быстрый первый рендер
+- CSR — интерактивность
+
+### Почему используется
+
+- SEO
+- скорость загрузки
+- performance-критичные сайты
+
+### Минусы
+
+- сложнее отладка
+- нужно думать о среде выполнения (server / client)
+
+📘  
+[https://nuxt.com/docs/guide/concepts/rendering](https://nuxt.com/docs/guide/concepts/rendering)  
+[https://nextjs.org/docs/pages/building-your-application/rendering](https://nextjs.org/docs/pages/building-your-application/rendering)
+
+---
+
+## 🧠 Как выбирать архитектуру
+
+Короткая шпаргалка:
+
+- **Небольшой сайт / админка** → Layered
+- **Средний / большой SPA** → FSD
+- **UI-библиотека / дизайн-система** → Component-Driven
+- **Корпоративный монстр** → Micro-Frontends
+- **SEO + перфоманс** → Isomorphic (SSR)
+
+---
+
+## ⚠️ Важно понимать
+
+> **Архитектуры часто комбинируются**
+
+Пример реального проекта:
+
+- FSD + Component-Driven
+- FSD внутри Micro-Frontend
+- Layered внутри Feature
+  Это нормально 👍
+
+---
+
+<RelatedTopics
+    :items="[
+        { title: 'Архитектура приложений — виды и особенности', href: '/arkhitektura/arkhitektura-prilozhenii-vidy-i-osobennosti' },
+        { title: 'Domain-Driven Design', href: '/arkhitektura/domain-driven-design' },
+        { title: 'Feature-Sliced Design', href: '/arkhitektura/feature-sliced-design' },
+    ]"
+/>

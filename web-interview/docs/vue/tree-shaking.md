@@ -1,0 +1,152 @@
+---
+title: "tree-shaking JS Vue"
+description: "Название метафорическое: будто «тряси дерево» — падают ненужные ветки (код), остаются только полезные. DEV Community"
+tags:
+  - "vue"
+  - "tree-shaking"
+updatedAt: "2026-02-16"
+---
+# tree-shaking JS Vue
+
+**Tree-shaking** — это **оптимизация сборки**, которая **удаляет из финального бандла неиспользуемый код**.  
+Название метафорическое: будто «тряси дерево» — падают ненужные ветки (код), остаются только полезные. [DEV Community](https://dev.to/this-is-learning/understanding-tree-shaking-in-javascript-a-comprehensive-guide-5e86)
+
+Чтобы tree-shaking работал, нужны:  
+✔️ ES Modules (`import`/`export`)  
+✔️ Бандлер, который поддерживает tree-shaking (например, Vite/Rollup/Webpack) [DEV Community](https://dev.to/this-is-learning/understanding-tree-shaking-in-javascript-a-comprehensive-guide-5e86)
+
+📍 В Vue 3 **API спроектированы так, чтобы быть tree-shakable** — если ты не используешь часть фреймворка, она **не попадёт в финальный бандл**. [vuejs.org](https://vuejs.org/guide/best-practices/performance)
+
+---
+
+## 📦 Почему это важно
+
+Tree-shaking помогает:
+
+- 📉 **Уменьшить размер бандла**
+- ⚡ **Ускорить загрузку страниц**
+- 🧠 **Сделать приложение легче и быстрее**
+- 📦 Эффективнее кэшировать браузером код [DEV Community](https://dev.to/this-is-learning/understanding-tree-shaking-in-javascript-a-comprehensive-guide-5e86)
+
+---
+
+# 🌲 Tree-Shaking в Vue 3 — что конкретно
+
+### 🔹 1) Module-based API
+
+В Vue 2 многие функции были доступны как свойства глобального объекта `Vue`, что мешало tree-shaking’у.  
+В Vue 3 глобальные и внутренние API **реорганизованы как именованные экспорты**:
+
+`import { nextTick } from 'vue';`
+
+Если ты не импортируешь какую-то функцию/компонент/утилиту из Vue, — она **не попадёт в бандл**. [v3-migration.vuejs.org](https://v3-migration.vuejs.org/breaking-changes/global-api-treeshaking)
+
+🔹 То есть:
+
+❌ `Vue.nextTick()` — не tree-shakable  
+✅ `import { nextTick } from 'vue'` — tree-shakable [v3-migration.vuejs.org](https://v3-migration.vuejs.org/breaking-changes/global-api-treeshaking)
+
+---
+
+### 🔹 2) Автоматическое удаление неиспользуемых частей фреймворка
+
+Если ты **не используешь** например `<Transition>` или другой компонент Vue, он **не попадёт в финальное приложение**. [vuejs.org](https://vuejs.org/guide/best-practices/performance)
+
+То же самое касается директив, утилит и других API.
+
+---
+
+### 🔹 3) Локальная регистрация компонентов
+
+Если регистрировать компоненты **глобально**, tree-shaking **не сможет удалить те, что не используются**.  
+Если же регистрировать **локально** — бандлер видит зависимости и работает tree-shaking. [ru.vuejs.org](https://ru.vuejs.org/guide/components/registration)
+
+---
+
+### 👍 Хорошо:
+
+`import { createApp, ref } from 'vue';`
+
+Ты импортируешь ровно то, что используешь — сборщик может удалить всё остальное. [vuejs.org](https://vuejs.org/guide/best-practices/performance)
+
+---
+
+### 📌 Важно про composables
+
+Если ты экспортируешь целиком функцию из composable, даже если используешь только часть — она **может остаться в бандле**. Поэтому:
+
+`// ❌ вся функция может попасть в бандл export function useCounter() { ... }  // ✅ только то, что нужно export const increment = () => { ... }`
+
+Так сборщик может отбросить неиспользуемые части. [Stack Overflow](https://stackoverflow.com/questions/79785189/vue-js-how-to-use-composable-correctly-tree-shaking)
+
+---
+
+# 📋 Таблица-шпаргалка по Tree-Shaking в Vue 3
+
+| Тема                            | Что это значит                          | Как влияет на сборку                   | Пример                      |
+| ------------------------------- | --------------------------------------- | -------------------------------------- | --------------------------- |
+| **Tree-shaking**                | Удаление неиспользуемого кода           | Меньше JS — быстрее загрузка           | убираются unused API        |
+| **ESM (import/export)**         | Требуется для tree-shaking              | Bundler видит, что используется        | `import { ref } from 'vue'` |
+| **Vue 3 API**                   | Каждый API можно импортировать отдельно | Только нужное попадёт в бандл          | no global `Vue`             |
+| **Локальная регистрация**       | Компонент виден только там где нужен    | Tree-shaking работает лучше            | `components: { MyComp }`    |
+| **Global API vs Named imports** | Named imports = tree-shakable           | Глобальный объект не даёт tree-shaking | `import { nextTick }`       |
+| **Composables-экспорт**         | Экспорт функций по-частям               | Убрать unused функции                  | экспорт отдельных функций   |
+| **ESM-совместимые библиотеки**  | Библиотеки тоже должны поддерживать ESM | иначе не будет tree-shaking            | `lodash-es`, а не `lodash`  |
+
+---
+
+# 🧠 Практические советы
+
+### ✅ Правила, чтобы tree-shaking работал
+
+1. Всегда используйте **ES Modules** (`import`/`export`). [DEV Community](https://dev.to/this-is-learning/understanding-tree-shaking-in-javascript-a-comprehensive-guide-5e86)
+2. Импортируй **именно то, что используешь**. [vuejs.org](https://vuejs.org/guide/best-practices/performance)
+3. Регистрация компонентов делай **локально**. [ru.vuejs.org](https://ru.vuejs.org/guide/components/registration)
+4. Используй современные бандлеры (Vite/Rollup/Webpack). [DEV Community](https://dev.to/this-is-learning/understanding-tree-shaking-in-javascript-a-comprehensive-guide-5e86)
+5. Выбирай библиотеки, которые поддерживают ESM / tree-shaking (например `lodash-es`). [vuejs.org](https://vuejs.org/guide/best-practices/performance)
+
+---
+
+## 🧪 Проверить что работает
+
+Ты можешь посмотреть финальную сборку:
+
+- 📊 Bundle analyzer
+- 🧭 Source Map Explorer
+- 📉 Vite/Rollup отчёты
+
+Это покажет, какие модули были включены/удалены.
+
+---
+
+## 📌 Часто встречающиеся ошибки (и как их избежать)
+
+| Ошибка                             | Почему плохо                                        | Как исправить                    |
+| ---------------------------------- | --------------------------------------------------- | -------------------------------- |
+| Глобальная регистрация компонентов | Компонент попадёт в бандл даже если не используется | регистрируй локально             |
+| Импорт всей библиотеки             | Бандлер включит всё                                 | Импортируй только нужные функции |
+| Экспорт одного composable целиком  | Он попадёт полностью в бандл                        | Разносить на отдельные функции   |
+| Использование CommonJS             | Тогда tree-shaking почти не работает                | Перейти на ESM                   |
+
+---
+
+## 📌 Итог простыми словами
+
+**Tree-shaking — это способ сделать сборку Vue 3 легче и быстрее, автоматически удаляя всё, что ты не используешь, если твой код и библиотеки написаны на ES Modules.** [vuejs.org](https://vuejs.org/guide/best-practices/performance)
+
+---
+
+Если хочешь — могу также:  
+✔️ показать примеры с Vite конфигурацией  
+✔️ разобрать как это выглядит в реальном проекте  
+✔️ объяснить взаимодействие tree-shaking с code splitting
+
+---
+
+<RelatedTopics
+    :items="[
+        { title: 'Асинхронные рендеры и батчинг', href: '/vue/asinkhronnye-rendery-i-batching' },
+        { title: 'defineExpose()', href: '/vue/defineexpose' },
+        { title: 'Директивы Vue', href: '/vue/direktivy-vue' },
+    ]"
+/>

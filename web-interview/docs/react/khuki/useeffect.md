@@ -1,0 +1,195 @@
+---
+title: "Useeffect"
+description: "useEffect нужен, чтобы выполнять побочные эффекты в React-компонентах:"
+tags:
+  - "react"
+  - "khuki"
+  - "useeffect"
+updatedAt: "2026-02-16"
+---
+## 1) Кратко, простыми словами
+
+`useEffect` нужен, чтобы выполнять **побочные эффекты** в React-компонентах:
+
+- запросы к API,
+- подписки (сокеты, события),
+- работа с `localStorage`,
+- таймеры (`setInterval`/`setTimeout`).
+
+По сути: всё, что **влияет на внешний мир или зависит от него**, делается в `useEffect`.
+
+---
+
+## 2) Подробно с теорией и нюансами
+
+### Основы
+
+```tsx
+useEffect(() => {
+    // эффект
+    return () => {
+        // cleanup (отписка, очистка)
+    };
+}, [dependencies]);
+```
+
+- Первый аргумент — функция (эффект).
+- Второй аргумент — массив зависимостей (`[]`):
+  - `[]` — выполнится **один раз при монтировании**.
+  - `[a, b]` — выполнится при изменении `a` или `b`.
+  - без массива — будет выполняться **на каждый рендер** (редко нужно).
+
+### Нюансы
+
+- **Очистка (cleanup)** всегда выполняется перед размонтированием компонента и перед следующим запуском эффекта.
+- Эффекты выполняются **асинхронно после отрисовки**, не блокируя интерфейс.
+- Если внутри эффекта используется `async/await`, пишем так:
+  ```tsx
+  useEffect(() => {
+      async function load() {
+          const data = await fetchData();
+          setValue(data);
+      }
+      load();
+  }, []);
+  ```
+- Если забыть зависимости → возможны **баги или утечки памяти** (например, старые данные в замыкании).
+- Если указать **слишком много зависимостей** — эффект будет срабатывать чаще, чем нужно.
+- Если указать **мало зависимостей** — можно получить **stale closure** (устаревшие значения).
+
+---
+
+## 3) Примеры (React + TypeScript)
+
+### 3.1. Запрос к API при монтировании
+
+```tsx
+import { useEffect, useState } from "react";
+
+export function Users() {
+    const [users, setUsers] = useState<string[]>([]);
+
+    useEffect(() => {
+        fetch("https://jsonplaceholder.typicode.com/users")
+            .then((res) => res.json())
+            .then((data) => setUsers(data.map((u: any) => u.name)));
+    }, []); // [] → только при монтировании
+
+    return (
+        <ul>
+            {users.map((u) => (
+                <li key={u}>{u}</li>
+            ))}
+        </ul>
+    );
+}
+```
+
+---
+
+### 3.2. Подписка и отписка
+
+```tsx
+import { useEffect, useState } from "react";
+
+export function WindowWidth() {
+    const [width, setWidth] = useState(window.innerWidth);
+
+    useEffect(() => {
+        const handleResize = () => setWidth(window.innerWidth);
+
+        window.addEventListener("resize", handleResize);
+
+        // cleanup: удаляем слушатель при анмаунте
+        return () => window.removeEventListener("resize", handleResize);
+    }, []);
+
+    return <p>Ширина окна: {width}</p>;
+}
+```
+
+---
+
+### 3.3. Таймер с очисткой
+
+```tsx
+import { useEffect, useState } from "react";
+
+export function Timer() {
+    const [sec, setSec] = useState(0);
+
+    useEffect(() => {
+        const id = setInterval(() => {
+            setSec((p) => p + 1);
+        }, 1000);
+
+        return () => clearInterval(id); // очистка при анмаунте
+    }, []);
+
+    return <p>{sec} сек</p>;
+}
+```
+
+---
+
+### 3.4. Эффект с зависимостями
+
+```tsx
+import { useEffect, useState } from "react";
+
+export function Search({ query }: { query: string }) {
+    const [result, setResult] = useState("");
+
+    useEffect(() => {
+        if (!query) return;
+        setResult("Поиск: " + query);
+    }, [query]); // эффект запускается при изменении query
+
+    return <p>{result}</p>;
+}
+```
+
+---
+
+## 4) Сравнение с Vue
+
+| React                                                    | Vue                                         |
+| -------------------------------------------------------- | ------------------------------------------- |
+| `useEffect(() => {...}, [])`                             | `onMounted(() => {...})`                    |
+| Очистка в `return () => {...}`                           | `onUnmounted(() => {...})`                  |
+| Следить за зависимостями `[x, y]`                        | `watch([x, y], () => {...})`                |
+| Автоматическая реактивность нет — указываем deps вручную | Vue сам трекает зависимости (`watchEffect`) |
+
+---
+
+## 5) Чит-щит (таблица)
+
+| Что                       | Как работает                           | Пример                      | Нюанс                                                 |
+| ------------------------- | -------------------------------------- | --------------------------- | ----------------------------------------------------- |
+| Один раз при монтировании | `useEffect(() => {...}, [])`           | загрузка данных             | Аналог `componentDidMount`                            |
+| На каждый рендер          | `useEffect(() => {...})`               | редко нужно                 | Может грузить CPU                                     |
+| При изменении deps        | `useEffect(() => {...}, [a, b])`       | зависимые эффекты           | Следите за зависимостями                              |
+| Очистка                   | `return () => {...}` внутри эффекта    | отписка от событий, таймеры | Срабатывает перед анмаунтом                           |
+| Асинхронность             | Оборачиваем в `async function` внутри  | загрузка API                | `useEffect` не принимает async напрямую               |
+| Ста́лое замыкание          | Используем зависимости/функц. апдейтер | `setVal(p => p+1)`          | Иначе может брать старое значение                     |
+| SSR                       | `useEffect` не работает на сервере     | только на клиенте           | Для SSR используйте `useLayoutEffect` с осторожностью |
+
+---
+
+📌 Итог:
+
+- Всё, что связано с «побочками» — кладём в `useEffect`.
+- Помни про зависимости, чтобы избежать багов.
+- Не бойся cleanup — это гарантия, что не будет утечек.
+
+---
+
+---
+
+<RelatedTopics
+    :items="[
+        { title: 'Основные хуки в React', href: '/react/khuki/osnovnye-khuki-v-react' },
+        { title: 'useContext', href: '/react/khuki/usecontext' },
+        { title: 'useState', href: '/react/khuki/usestate' },
+    ]"
+/>

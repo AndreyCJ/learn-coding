@@ -1,0 +1,72 @@
+---
+title: "Pixi"
+description: "Краткая выжимка по теме \\\"Pixi\\\"."
+tags:
+  - "pixi-po-temam"
+  - "pixi"
+updatedAt: "2026-02-16"
+---
+- **PixiJS — это сверхбыстрый движок для создания 2D-графики в браузере**, работающий поверх WebGL и при необходимости использующий Canvas2D как fallback [Medium+12GitHub+12PixiJS+12](https://github.com/pixijs/pixijs).
+- Он позволяет **рисовать и анимировать интерактивные элементы**, управлять спрайтами, текстурами, фильтрами и событиями — всё с высокой производительностью на любых устройствах [GitHub](https://github.com/pixijs/pixijs)[PixiJS](https://pixijs.com/)[PixiJS](https://pixijs.com/8.x/guides/concepts/architecture).
+
+---
+
+## ⚙️ Основные возможности PixiJS
+
+### ✅ Высокая производительность и кросс‑платформенность
+
+- Использует WebGL для максимально быстрого рендеринга на GPU, автоматически переключаясь на Canvas при отсутствии поддержки WebGL [PixiJS+6GitHub+6HTML5 Game Devs Forum+6](https://github.com/pixijs/pixijs).
+
+### ✅ Простота использования
+
+- `Application` класс создаёт canvas, систему загрузки ассетов, рендерер и цикл обновления (ticker) — всё в одной обёртке, минимум настроек [Medium+6PixiJS+6HTML5 Game Devs Forum+6](https://pixijs.download/dev/docs/app.Application.html).
+
+### ✅ Управление ассетами
+
+- Встроенный `Asset Loader` упрощает загрузку текстур, аудио и JSON-ресурсов, превращая их в WebGL-текстуры, готовые к отображению через спрайты [PixiJS+3HTML5 Game Devs Forum+3PixiJS+3](https://www.html5gamedevs.com/topic/30257-how-does-asset-loading-work-with-pixijs/).
+
+### ✅ Э
+
+- Загрузка сцены осуществляется через `Container` (контейнер объектов).
+- `Sprite` — объект с текстурой, который можно позиционировать и анимировать.
+- Поддерживается динамическая генерация графики (shapes), тексты, mesh-объекты и др. [PixiJS](https://pixijs.com/8.x/guides/concepts/architecture).
+
+### ✅ Анимации и обновления
+
+- `app.ticker.add(...)` позволяет выполнять код каждый кадр, используя `deltaTime` для корректной скорости вне зависимости от FPS [GitHub+1PixiJS+1](https://github.com/pixijs/pixijs).
+
+### ✅ Интерактивность и события
+
+- Обработка мыши, touch, мультитач, hover, drag/drop — всё работает “из коробки” на canvas-элементах [PixiJS](https://pixijs.com/8.x/guides/concepts/architecture).
+
+### ✅ Расширяемость через плагины
+
+- Архитектура PixiJS построена на модульной системе **extensions**, которые могут добавлять рендеринг, загрузчики, фильтры, UI-компоненты и др. [HTML5 Game Devs Forum+12PixiJS+12PixiJS+12](https://pixijs.com/8.x/guides/concepts/architecture).
+
+### ✅ Фильтры и шейдеры
+
+- Поддержка эффекта blur, цветового смещения, blend modes, шум, и кастомных шейдеров — для динамичных визуальных эффектов.
+
+## 📚 Примеры реального использования
+
+- 2D игры (игровые движки и сервисы)
+- Интерактивные визуализации — дашборды, инфографика
+- UI с элементами на канвасе (графика, спрайты, эффекты)
+- Анимации и спецэффекты в веб-приложениях
+
+---
+
+## ⚠ PixiJS vs Phaser
+
+- **PixiJS** — графический движок и рендерер для произвольной 2D-графики.
+- **Phaser** — полноценный игровой фреймворк на базе PixiJS, включающий физику, сцены, управление аудио, коллизии и прочее [Medium](https://selinabyeon.medium.com/pixi-js-vs-phaser-3-519eba2f9817).
+
+---
+
+<RelatedTopics
+    :items="[
+        { title: 'Глубокое понимание PixiJS', href: '/pixi-po-temam/1-glubokoe-ponimanie-pixijs' },
+        { title: 'Vue 3 + Pixi паттерны интеграции', href: '/pixi-po-temam/2-vue-3-plus-pixi-patterny-integratsii' },
+        { title: 'TypeScript first', href: '/pixi-po-temam/3-typescript-first' },
+    ]"
+/>

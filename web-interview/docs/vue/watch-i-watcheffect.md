@@ -1,0 +1,253 @@
+---
+title: "Watch i watcheffect"
+description: "Когда нужен watch, чем он отличается от computed и watchEffect, и как выбирать правильный инструмент под задачу."
+tags:
+  - "vue"
+  - "watch-i-watcheffect"
+updatedAt: "2026-02-18"
+---
+## 🔍 `watch` vs `watchEffect`
+
+`watch`, `computed` и `watchEffect` часто путают, но задачи у них разные.
+
+## Зачем `watch`
+
+`watch` нужен для **побочных эффектов** при изменении состояния:
+
+- отправить запрос в API;
+- записать данные в `localStorage`;
+- дернуть аналитику;
+- синхронизировать URL/роут;
+- запустить таймер, debounce, polling.
+
+Ключевая мысль: `watch` не для вычисления значения, а для реакции на изменение.
+
+Пример:
+
+```ts
+const search = ref("");
+const results = ref([]);
+
+watch(search, async (value) => {
+    if (!value.trim()) {
+        results.value = [];
+        return;
+    }
+
+    const res = await fetch(`/api/search?q=${encodeURIComponent(value)}`);
+    results.value = await res.json();
+});
+```
+
+## `watch` vs `computed`
+
+`computed`:
+
+- возвращает **производное значение**;
+- должен быть **чистым и синхронным**;
+- кэшируется до изменения зависимостей.
+
+```ts
+const firstName = ref("Ivan");
+const lastName = ref("Petrov");
+const fullName = computed(() => `${firstName.value} ${lastName.value}`);
+```
+
+`watch`:
+
+- не возвращает новое значение;
+- выполняет **побочный эффект**;
+- удобно, когда нужна асинхронщина и интеграции с внешним миром.
+
+```ts
+const theme = ref("dark");
+
+watch(theme, (next) => {
+    localStorage.setItem("theme", next);
+});
+```
+
+### Короткое правило
+
+- Нужен `newValue` для шаблона/логики -> `computed`.
+- Нужно «что-то сделать» при изменении -> `watch`.
+
+## `watch` vs `watchEffect`
+
+`watch`:
+
+- следит только за тем, что ты явно передал;
+- есть `newValue`, `oldValue`;
+- не запускается сразу без `immediate: true`;
+- лучше для точного контроля.
+
+`watchEffect`:
+
+- запускается сразу;
+- сам собирает зависимости из тела эффекта;
+- проще стартовать, но легче случайно подписаться на лишнее.
+
+Пример `watchEffect`:
+
+```ts
+const count = ref(0);
+const double = ref(0);
+
+watchEffect(() => {
+    double.value = count.value * 2;
+});
+```
+
+`watchEffect` особенно удобен, когда не хочется вручную перечислять зависимости.
+
+## Частые ошибки
+
+1. Использовать `watch` там, где нужен обычный `computed`.
+2. Делать тяжелую синхронную работу в `watch` без debounce/throttle.
+3. Включать `deep: true` «на всякий случай» на большие объекты.
+4. Забывать cleanup для асинхронных задач.
+
+## Флаги `watch`
+
+Сигнатура:
+
+```ts
+watch(source, callback, options);
+```
+
+Где `options` включает следующие флаги.
+
+### `immediate`
+
+По умолчанию `watch` срабатывает только при **изменении** источника.
+
+`immediate: true` запускает callback сразу после создания watcher.
+
+```ts
+watch(userId, loadUser, { immediate: true });
+```
+
+Удобно, когда один и тот же callback нужен и для initial load, и для последующих изменений.
+
+### `deep`
+
+По умолчанию `watch` отслеживает изменение ссылки/значения источника, а не всех вложенных полей.
+
+- `deep: true` -> глубокий обход вложенных полей.
+- в новых версиях Vue 3 можно указывать число глубины: `deep: 2` (ограничить глубину обхода).
+
+```ts
+watch(
+    () => formState,
+    (next) => {
+        saveDraft(next);
+    },
+    { deep: true }
+);
+```
+
+Важно: `deep` может быть дорогим на больших объектах.
+
+### `flush`
+
+Определяет, **когда** запускать callback относительно рендера компонента.
+
+- `flush: "pre"` (по умолчанию) -> до обновления DOM.
+- `flush: "post"` -> после обновления DOM.
+- `flush: "sync"` -> синхронно сразу при изменении (использовать осторожно).
+
+```ts
+watch(activeTab, () => {
+    // нужен уже обновленный DOM
+    readLayout();
+}, { flush: "post" });
+```
+
+### `once`
+
+`once: true` запускает callback только **один раз** на первое изменение, затем watcher автоматически останавливается.
+
+```ts
+watch(isReady, () => {
+    sendFirstReadyMetric();
+}, { once: true });
+```
+
+### `onTrack`
+
+Отладочный хук: вызывается, когда watcher подписывается на реактивную зависимость.
+
+```ts
+watch(source, cb, {
+    onTrack(event) {
+        console.log("track", event);
+    },
+});
+```
+
+### `onTrigger`
+
+Отладочный хук: вызывается, когда watcher триггерится изменением зависимости.
+
+```ts
+watch(source, cb, {
+    onTrigger(event) {
+        console.log("trigger", event);
+    },
+});
+```
+
+Обычно `onTrack/onTrigger` используют только для диагностики.
+
+### Все вместе
+
+```ts
+watch(source, callback, {
+    immediate: true,
+    deep: false,
+    flush: "pre",
+    once: false,
+    onTrack: (e) => console.debug("track", e),
+    onTrigger: (e) => console.debug("trigger", e),
+});
+```
+
+## Не флаги
+
+Это не `options`, но полезно помнить:
+
+- `watch` возвращает `stop()` (остановка watcher).
+- в актуальном Vue есть `pause()` / `resume()` у handle.
+- cleanup можно делать через 3-й аргумент callback (`onCleanup`) или через `onWatcherCleanup`.
+
+## Cleanup в async watch
+
+Если пользователь быстро меняет значение, старый запрос надо отменять:
+
+```ts
+watch(query, async (q, _, onCleanup) => {
+    const controller = new AbortController();
+    onCleanup(() => controller.abort());
+
+    const res = await fetch(`/api/search?q=${q}`, { signal: controller.signal });
+    data.value = await res.json();
+});
+```
+
+Это защищает от гонок и лишней нагрузки.
+
+## Итог
+
+- `computed` -> производные данные.
+- `watch` -> контролируемые side effects.
+- `watchEffect` -> быстрый auto-tracking эффект без ручного списка зависимостей.
+
+---
+
+<RelatedTopics
+    :items="[
+        { title: 'Ref vs Reactive', href: '/vue/ref-and-reactive/ref-vs-reactive' },
+        { title: 'Асинхронные рендеры и батчинг', href: '/vue/asinkhronnye-rendery-i-batching' },
+        { title: 'Vue2 vs Vue3', href: '/vue/vue2-vs-vue3' },
+    ]"
+/>

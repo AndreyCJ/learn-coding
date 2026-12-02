@@ -1,0 +1,436 @@
+---
+title: "Урок 2. Хук"
+description: "useState — это способ хранить и менять данные внутри функционального компонента React. Он возвращает пару: [value, setValue]. Вы вызываете setValue(newValue) → React с..."
+tags:
+  - "react"
+  - "usestate-podrobno"
+updatedAt: "2026-02-16"
+search: false
+---
+# Урок 2. Хук
+
+## 1) Кратко, по‑простому
+
+`useState` — это способ хранить и менять данные внутри функционального компонента React. Он возвращает пару: **[value, setValue]**. Вы вызываете `setValue(newValue)` → React сохраняет новое состояние и **перерисовывает компонент**.
+
+---
+
+## 2) Подробно с теорией и важными нюансами
+
+### 2.1. Сигнатура и правила
+
+- Вызывается **только на верхнем уровне** компонента (не в `if/for/while`, не в колбэках рендера).
+  # ❌ и ✅ Примеры вызова `useState`
+
+#### 2.1.1) ❌ Нельзя внутри `if`
+
+```tsx
+import { useState } from "react";
+
+export function BadIf() {
+    const isAdmin = true;
+
+    if (isAdmin) {
+        // ❌ Ошибка: хук внутри if
+        const [count, setCount] = useState(0);
+    }
+
+    return <div>...</div>;
+}
+```
+
+Почему плохо: порядок вызовов хуков может измениться между рендерами.  
+React ожидает, что **каждый рендер вызывает хуки в одном и том же порядке**.
+
+✅ Правильный вариант:
+
+```tsx
+import { useState } from "react";
+
+export function GoodIf() {
+    const [count, setCount] = useState(0); // всегда вызывается
+    const isAdmin = true;
+
+    return <div>{isAdmin && <p>Admin count: {count}</p>}</div>;
+}
+```
+
+---
+
+## 2) ❌ Нельзя в цикле
+
+```tsx
+import { useState } from "react";
+
+export function BadLoop() {
+    const arr = [1, 2, 3];
+
+    arr.forEach(() => {
+        // ❌ Ошибка: хук внутри цикла
+        const [value, setValue] = useState(0);
+    });
+
+    return <div>...</div>;
+}
+```
+
+✅ Правильный вариант: сделайте массив в state целиком.
+
+```tsx
+import { useState } from "react";
+
+export function GoodLoop() {
+    // массив целиком в state
+    const [values, setValues] = useState<number[]>([0, 0, 0]);
+
+    const increment = (i: number) =>
+        setValues((prev) => prev.map((v, idx) => (idx === i ? v + 1 : v)));
+
+    return (
+        <div>
+            {values.map((v, i) => (
+                <button key={i} onClick={() => increment(i)}>
+                    {v}
+                </button>
+            ))}
+        </div>
+    );
+}
+```
+
+---
+
+## 3) ❌ Нельзя в колбэке рендера
+
+```tsx
+import { useState } from "react";
+
+export function BadRenderCallback() {
+    const renderItem = () => {
+        // ❌ Ошибка: хук внутри функции, которая вызывается при рендере
+        const [clicked, setClicked] = useState(false);
+        return <button onClick={() => setClicked(true)}>Click</button>;
+    };
+
+    return <div>{renderItem()}</div>;
+}
+```
+
+✅ Правильный вариант: вынести в отдельный компонент.
+
+```tsx
+import { useState } from "react";
+
+function ItemButton() {
+    const [clicked, setClicked] = useState(false);
+    return <button onClick={() => setClicked(true)}>{clicked ? "Clicked!" : "Click"}</button>;
+}
+
+export function GoodRenderCallback() {
+    return (
+        <div>
+            <ItemButton />
+            <ItemButton />
+        </div>
+    );
+}
+```
+
+---
+
+## 📝 Итог
+
+- Все хуки (`useState`, `useEffect`, `useContext`, …) **вызываем только в теле компонента** или в кастомных хуках.
+- Никогда не да их в `if`, `for`, `while`, или произвольные функции, вызываемые в рендере.
+- Если нужна логика — используем условный рендеринг (`&&`, `?:`) или выносим в отдельные компоненты/хуки.
+
+---
+
+- На один вызов `useState` — один «ячейка» состояния. Порядок вызовов должен быть **стабильным** между рендерами.
+- Состояние **персистентно между рендерами** и привязано к **экземпляру** компонента.
+- `setState` **асинхронно планирует** обновление. В том же синхронном блоке кода у вас ещё будет **старое** значение.
+- С React 18 действует **автоматическое батчирование**: несколько `setState` в одном тике (даже в `setTimeout`/промисах) схлопываются в один ререндер.
+
+### 2.2. Значения состояния
+
+- Можно хранить **любой тип**: `number`, `string`, `boolean`, объекты, массивы, функции.
+- Для **тяжёлой инициализации** используйте «ленивый» вариант: `useState(() => computeHeavy())` — функция выполнится **один раз** при монтировании.
+- React сравнивает новое и старое значения через **`Object.is`**. Если «равны» → ререндера не будет.
+
+### 2.3. Как обновлять корректно
+
+- Если новое значение зависит от предыдущего — **всегда** используйте **функциональный апдейтер**:
+  ```ts
+  setCount((prev) => prev + 1);
+  ```
+- **Не мутируйте** объекты/массивы в состоянии: создавайте новые копии (иммутабельность).
+- Разделяйте состояние на «мелкие» кусочки — это уменьшает область перерисовок.
+
+### 2.4. Частые проблемы и их решения
+
+1. **«Старое значение после setState»**  
+   — Нормально: чтение сразу после `setState` даст **старое** значение. Дождитесь рендера (используйте `useEffect` по зависимости) или функциональный апдейтер.
+
+2. **«Счётчик +1 трижды, а увеличилось один раз»**  
+   — В обработчике клика три `setCount(count + 1)` возьмут один и тот же `count`. Используйте функциональный апдейтер: три раза `setCount(p => p + 1)`.
+
+3. **«Ста́лая замыкания (stale closure)»**  
+   — Колбэки в таймерах/эффектах захватывают устаревшее значение. Лечим функциональным апдейтером или зависимостями `useEffect`.
+
+4. **«Не ререндерится после изменения объекта»**  
+   — Вы мутируете объект и передаёте ту же ссылку: `user.name = 'A'; setUser(user)` — одинаковая ссылка → нет ререндера. Делайте копию: `setUser(prev => ({ ...prev, name: 'A' }))`.
+
+5. **«Бесконечные ререндеры / Too many re-renders»**  
+   — Нельзя вызывать `setState` **во время рендера** (прямо в теле компонента) без условий жизненного цикла. Перенесите в `useEffect`/обработчик события.
+
+6. **«State сбросился сам по себе»**  
+   — Вы поменяли `key` компонента — для React это **новый экземпляр**, состояние сбрасывается. Иногда это полезно для «жёсткого ресета».
+
+7. **«Нужно что-то сделать сразу после обновления state»**  
+   — У `setState` **нет колбэка**, используйте `useEffect(() => { /* side-effect */ }, [value])`.
+
+8. **«Копирую props в state» (анти‑паттерн)**  
+   — Не надо, если это не «снимок» для редактирования (например, «черновик» формы). Иначе получите рассинхрон.
+
+9. **Типизация в TS: `useState([])` → `never[]`**  
+   — Пустой массив без типа инферится как `never[]`. Явно задавайте тип: `useState<Item[]>([])`.
+
+10. **Гонки и утечки при асинхронных запросах**  
+    — При ответе после анмаунта вызывается `setState` → предупреждение. Используйте `AbortController`/флаг отмены/обработку анмаунта в `useEffect` cleanup.
+
+### 2.5. Когда `useReducer` лучше `useState`
+
+- Сложные переходы состояния, несколько полей, зависящие друг от друга апдейты, аудит логики.
+- `useState` — быстро и просто, `useReducer` — формализует логику (редьюсер, типы экшенов).
+
+---
+
+## 3) Практические примеры (React + TypeScript)
+
+### 3.1. Базовый счётчик + корректное инкрементирование
+
+```tsx
+import { useState } from "react";
+
+export function Counter() {
+    const [count, setCount] = useState<number>(0);
+
+    // три раза подряд корректно увеличит на +3
+    const inc3 = () => {
+        setCount((p) => p + 1);
+        setCount((p) => p + 1);
+        setCount((p) => p + 1);
+    };
+
+    return (
+        <div>
+            <p>Count: {count}</p>
+            <button onClick={() => setCount((p) => p + 1)}>+1</button>
+            <button onClick={inc3}>+3 (batched)</button>
+            <button onClick={() => setCount(0)}>Reset</button>
+        </div>
+    );
+}
+```
+
+### 3.2. Объект в состоянии: иммутабельное обновление
+
+```tsx
+type User = { id: string; name: string; city?: string };
+
+export function ProfileCard() {
+    const [user, setUser] = useState<User>({ id: "u1", name: "Neo", city: "Seoul" });
+
+    const rename = (name: string) => {
+        // ❌ Плохо: user.name = name; setUser(user)
+        // ✅ Хорошо:
+        setUser((prev) => ({ ...prev, name }));
+    };
+
+    return (
+        <div>
+            <p>
+                {user.name} — {user.city}
+            </p>
+            <button onClick={() => rename("Trinity")}>Rename</button>
+        </div>
+    );
+}
+```
+
+### 3.3. Массив: добавление/обновление/удаление
+
+```tsx
+type Todo = { id: string; title: string; done: boolean };
+
+export function Todos() {
+    const [list, setList] = useState<Todo[]>([{ id: "1", title: "Learn useState", done: false }]);
+
+    const add = (title: string) =>
+        setList((prev) => [...prev, { id: crypto.randomUUID(), title, done: false }]);
+
+    const toggle = (id: string) =>
+        setList((prev) => prev.map((t) => (t.id === id ? { ...t, done: !t.done } : t)));
+
+    const remove = (id: string) => setList((prev) => prev.filter((t) => t.id !== id));
+
+    return (
+        <div>
+            <button onClick={() => add("New task")}>Add</button>
+            <ul>
+                {list.map((t) => (
+                    <li key={t.id}>
+                        <label>
+                            <input type="checkbox" checked={t.done} onChange={() => toggle(t.id)} />
+                            {t.title}
+                        </label>
+                        <button onClick={() => remove(t.id)}>×</button>
+                    </li>
+                ))}
+            </ul>
+        </div>
+    );
+}
+```
+
+### 3.4. Ленивый инит (дорогой расчёт один раз)
+
+```tsx
+function heavyCompute(): number {
+    // имитация затратной логики
+    let sum = 0;
+    for (let i = 0; i < 1_000_000; i++) sum += i;
+    return sum;
+}
+
+export function Dashboard() {
+    const [base, setBase] = useState<number>(() => heavyCompute()); // вызовется один раз
+    const [mult, setMult] = useState<number>(1);
+
+    return (
+        <div>
+            <p>Base: {base}</p>
+            <p>Result: {base * mult}</p>
+            <button onClick={() => setMult((p) => p + 1)}>×++</button>
+            <button onClick={() => setBase(() => heavyCompute())}>Recompute</button>
+        </div>
+    );
+}
+```
+
+### 3.5. Ста́лое замыкание и его исправление
+
+```tsx
+export function Timer() {
+    const [sec, setSec] = useState(0);
+
+    // ❌ Плохо: захватывает sec = 0 навсегда
+    // setTimeout(() => setSec(sec + 1), 1000);
+
+    // ✅ Хорошо: опираемся на предыдущее значение
+    const tick = () => setSec((p) => p + 1);
+
+    React.useEffect(() => {
+        const id = setInterval(tick, 1000);
+        return () => clearInterval(id);
+    }, []); // tick использует функциональный апдейтер → зависимость не нужна
+
+    return <p>Seconds: {sec}</p>;
+}
+```
+
+### 3.6. Reset состояния через `key`
+
+```tsx
+export function SearchBox({ query }: { query: string }) {
+    // при смене key — новый инстанс InputWithState, state сбросится
+    return <InputWithState key={query} initial={query} />;
+}
+
+function InputWithState({ initial }: { initial: string }) {
+    const [value, setValue] = useState(initial);
+    return <input value={value} onChange={(e) => setValue(e.target.value)} />;
+}
+```
+
+### 3.7. Типизация хитрых случаев
+
+```tsx
+// 1) nullable
+const [selectedId, setSelectedId] = useState<string | null>(null);
+
+// 2) массив без never[]
+type Item = { id: string };
+const [items, setItems] = useState<Item[]>([]);
+
+// 3) union типов
+type Mode = "view" | "edit";
+const [mode, setMode] = useState<Mode>("view");
+```
+
+---
+
+## 4) Сравнение с Vue (аналогии и отличия)
+
+| Тема                       | React `useState`                                       | Vue `ref` / `reactive`                                                        |
+| -------------------------- | ------------------------------------------------------ | ----------------------------------------------------------------------------- |
+| Основная идея              | Явный сеттер `setValue` сообщает React об изменении    | Прокси делает мутацию «реактивной» автоматически                              |
+| Обновление от предыдущего  | Функциональный апдейтер: `set(v => v + 1)`             | Можно просто `count.value++`                                                  |
+| Иммутабельность            | **Обязательно**: новые объекты/массивы                 | Можно мутировать (`reactive`/`ref`) — Vue сам отслеживает                     |
+| Батчирование               | Автоматическое (React 18+)                             | Есть `nextTick`, батчи зависят от цикла обновления Vue                        |
+| Ста́лые замыкания           | Актуально (JS замыкания), лечится апдейтером/эффектами | Меньше острых углов из-за реактивности, но при замыканиях — те же законы JS   |
+| Сброс состояния            | Смена `key` создаёт новый инстанс                      | То же — `:key` в шаблоне                                                      |
+| Сложные состояния          | `useReducer`, контекст, внешние стейты (Zustand/Redux) | `reactive` + композиция, Pinia/vuex                                           |
+| «Копировать props в state» | Анти‑паттерн (кроме редактируемого снапшота)           | Точно так же — лучше вычислять или использовать `v-model`/локальное состояние |
+
+Мини‑пример Vue (эквивалент счётчика):
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+const count = ref(0);
+const inc3 = () => {
+    count.value++;
+    count.value++;
+    count.value++;
+};
+</script>
+
+<template>
+    <p>Count: {{ count }}</p>
+    <button @click="count++">+1</button>
+    <button @click="inc3">+3</button>
+    <button @click="count = 0">Reset</button>
+</template>
+```
+
+---
+
+## 5) Чит‑шит (таблица для быстрого запоминания)
+
+| Что                               | Как правильно                         | Пример                                 | Нюанс/почему                                                    |
+| --------------------------------- | ------------------------------------- | -------------------------------------- | --------------------------------------------------------------- |
+| Базовое использование             | `[value, setValue] = useState(init)`  | `const [n, setN] = useState(0)`        | `setN` планирует ререндер, не возвращает промис                 |
+| Зависимость от предыдущего        | Используй **функциональный апдейтер** | `setN(p => p + 1)`                     | Избегает stale‑closure и проблем с батчированием                |
+| Ленивый инит                      | Передай функцию                       | `useState(() => heavy())`              | Вызывается один раз при монтировании                            |
+| Иммутабельность                   | Создавай новые объекты/массивы        | `setUser(p => ({ ...p, name }))`       | Сравнение по `Object.is`, новая ссылка нужна                    |
+| Несколько апдейтов                | Можно вызывать подряд                 | три раза `setN(p => p + 1)`            | В React 18+ батчируются в один ререндер                         |
+| Чтение после `setState`           | Не ожидай новое значение сразу        | `setN(n+1); console.log(n); // старое` | Обновление асинхронное, смотрим в следующем рендере/`useEffect` |
+| Сброс состояния                   | Поменяй `key` компонента              | `<Form key={userId} />`                | Новый инстанс → новое состояние                                 |
+| Копировать props в state          | Избегай                               | —                                      | Анти‑паттерн: рассинхрон и лишние ререндеры                     |
+| Типизация пустых коллекций        | Задавай тип явно                      | `useState<Item[]>([])`                 | Иначе `never[]`/`any[]`                                         |
+| Обновление по событию             | В обработчиках/эффектах               | `onClick={() => setN(p => p + 1)}`     | Нельзя вызывать `setState` в самом рендере без условий          |
+| После обновления сделать действие | Используй `useEffect`                 | `useEffect(()=>{ doSide(); }, [n])`    | У `setState` нет колбэка                                        |
+| Защита от утечек при async        | Отмена/cleanup                        | `AbortController` в `useEffect`        | Избегаем `setState` после анмаунта                              |
+
+---
+
+---
+
+<RelatedTopics
+    :items="[
+        { title: 'React', href: '/react/index' },
+        { title: 'JSX и его альтернативы', href: '/react/jsx-i-ego-alternativy' },
+        { title: 'Локальное состояние (реактивность)', href: '/react/lokalnoe-sostoyanie-reaktivnost' },
+    ]"
+/>

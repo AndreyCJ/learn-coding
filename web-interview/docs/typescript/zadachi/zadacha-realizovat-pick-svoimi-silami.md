@@ -1,0 +1,92 @@
+---
+title: "реализации Pick построчно"
+description: "3. Цикл [P in K] сначала возьмёт P = \\\\\"id\\\\\", потом P = \\\\\"name\\\\\"."
+tags:
+  - "typescript"
+  - "zadachi"
+  - "zadacha-realizovat-pick-svoimi-silami"
+updatedAt: "2026-02-16"
+---
+# реализации Pick построчно
+
+---
+
+## Код
+
+```ts
+type MyPick<T, K extends keyof T> = {
+    [P in K]: T[P];
+};
+```
+
+---
+
+## Построчное объяснение
+
+### 1. `type MyPick<T, K extends keyof T> = { ... }`
+
+- Мы создаём **свой утилитный тип** с именем `MyPick`.
+- У него два параметра:
+  - `T` → исходный тип (например, `User`).
+  - `K` → набор ключей, которые мы хотим «вытащить» из `T`.
+- Запись `K extends keyof T` означает:
+  > «ключи `K` должны быть только из тех, что реально есть в `T`».  
+  > Это защита от ошибок — нельзя выбрать поле, которого нет.
+
+---
+
+### 2. `{ [P in K]: T[P] }`
+
+- Это **mapped type** (отображённый тип).
+- `P in K` значит:
+  > «для каждого ключа `P` из множества `K` создай новое свойство».
+- `T[P]` берёт **тип значения** из исходного объекта `T` по этому ключу.
+
+---
+
+## Пример с пользователем
+
+```ts
+type User = {
+    id: number;
+    name: string;
+    age: number;
+};
+
+type UserPreview = MyPick<User, "id" | "name">;
+```
+
+Что произойдёт:
+
+1. `T = User`
+2. `K = "id" | "name"`
+3. Цикл `[P in K]` сначала возьмёт `P = "id"`, потом `P = "name"`.
+4. Сгенерирует новый тип:
+   ```ts
+   {
+       id: number; // T["id"]
+       name: string; // T["name"]
+   }
+   ```
+
+---
+
+## 📑 Шпаргалка
+
+| Код                 | Простыми словами                        |
+| ------------------- | --------------------------------------- |
+| `T`                 | Исходный тип                            |
+| `keyof T`           | Все ключи типа `T`                      |
+| `K extends keyof T` | Разрешаем только допустимые ключи       |
+| `[P in K]`          | Проходим по каждому ключу из `K`        |
+| `T[P]`              | Берём тип свойства из исходного объекта |
+
+---
+
+<RelatedTopics
+    :items="[
+        { title: 'Утилитарные типы', href: '/typescript/utilitarnye-tipy' },
+        { title: 'as const в TypeScript', href: '/typescript/as-const-v-typescript' },
+        { title: 'satisfies в TypeScript', href: '/typescript/satisfies-v-typescript' },
+    ]"
+/>

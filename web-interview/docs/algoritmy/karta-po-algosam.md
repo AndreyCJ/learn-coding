@@ -1,0 +1,110 @@
+---
+title: "Karta po algosam"
+description: "1. Визуализируйте. Смотрите, как ячейки «подсвечиваются» на Visualgo или Red Blob — мозг лучше запоминает картинки. visualgo.netredblobgames.com"
+tags:
+  - "algoritmy"
+  - "karta-po-algosam"
+updatedAt: "2026-02-16"
+---
+**В двух словах:** алгоритм — это чёткий рецепт действий, который из исходных данных гарантированно приводит к результату. В веб-разработке он прячется в сортировке таблиц, поиске маршрута по DOM-дереву или вычислении позиций спрайтов; в 2D-играх — в A\* для пути врагов, проверке столкновений и генерации уровней. Поняв принципы (структуры данных → оценка сложности → паттерны), вы пишете код осознанно, оптимально и без «магии».
+
+## Что такое алгоритм — простыми словами
+
+- **Определение.** Алгоритм — это последовательность инструкций, которую можно точно повторить и получить ожидаемый результат — как рецепт борща или чек-лист deploy-процесса. [Skillfactory media](https://blog.skillfactory.ru/glossary/algoritm/)[Skyeng](https://skyeng.ru/it-industry/programming/chto-takoe-algoritm-v-informatike-prostoe-obyasnenie/)
+- **Ключевые свойства:** конечность (закончится), однозначность (без двусмысленностей), результативность (даёт ответ). [Skillfactory media](https://blog.skillfactory.ru/glossary/algoritm/)
+- **Бытовой пример:** «Если пользователь кликнул 🖱️ — добавь товар в корзину; если товаров ≥ 3 — применить скидку 10 %».
+
+---
+
+## Зачем алгоритмы веб-разработчику
+
+| Задача               | Пример алгоритма                              | Польза                                                                                                                                                              |
+| -------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Сортировка данных    | Quick / Merge sort для таблицы заказов        | 50 000 строк упорядочиваются за миллисекунды [codementor.io](https://www.codementor.io/learn-programming/3-essential-algorithm-examples-you-should-know)            |
+| Ререндер компонентов | Diff-алгоритм Virtual DOM во Vue              | Обновляется только изменившийся узел [vuejs.org](https://vuejs.org/guide/extras/reactivity-in-depth)[vuejs.org](https://vuejs.org/guide/extras/rendering-mechanism) |
+| Вывод страниц        | Алгоритм выбора режима SSR / CSR / ISR в Nuxt | Оптимальный TTFB и SEO [Nuxt](https://nuxt.com/docs/guide/concepts/rendering)                                                                                       |
+| Рекомендации         | Сортировка/фильтрация и хэш-поиск в фиде      | Меньше латентность API [rayobyte.com](https://rayobyte.com/blog/data-structures-and-algorithms-in-web-development/)                                                 |
+
+---
+
+## ## Алгоритмы в 2D-играх
+
+- **Pathfinding (A\*)** — прокладывает кратчайший путь по тайловой карте, учитывая стоимость клеток. [redblobgames.com](https://www.redblobgames.com/pathfinding/a-star/introduction.html)
+- **Проверка столкновений** — алгоритмы «AABB», «Circle vs Circle» или SAT. Для 60 fps важна O(n log n) сортировка объектов + «sweep & prune». [MDN Web Docs](https://developer.mozilla.org/en-US/docs/Games/Techniques/2D_collision_detection)
+- **Сортировка спрайтов** для эффекта глубины — Insertion / Bucket sort по оси Y; быстрый, потому что спрайты почти упорядочены. [visualgo.net](https://visualgo.net/en/sorting)
+
+---
+
+## Карта изучения (8 шагов)
+
+### 1. База JavaScript
+
+- Переменные, функции, объекты, замыкания.
+- Лайфхак: решайте задачу «FizzBuzz» разными способами — почувствуете алгоритмическое мышление.
+
+### 2. Структуры данных
+
+- Массив, стек, очередь, словарь, граф, дерево.
+- Учите вместе с визуализацией Visualgo — кликайте и смотрите, как меняются указатели. [visualgo.net](https://visualgo.net/en/sorting)
+
+### 3. Big-O и оценка сложности
+
+- Сортируйте массив 10², 10³, 10⁴ элементов и замерьте время — увидите разницу между O(n²) и O(n log n).
+
+### 4. Классические алгоритмы
+
+- Сортировки (Bubble → Merge → Quick) [codementor.io](https://www.codementor.io/learn-programming/3-essential-algorithm-examples-you-should-know)
+- Поиски (linear, binary, BFS, DFS).
+- Рекурсия и динамика (факториал, числа Фибоначчи с мемоизацией).
+
+### 5. Алгоритмы для веба
+
+- Дебаунс/троттлинг событий.
+- Hash-таблица для сессий или кэша. [rayobyte.com](https://rayobyte.com/blog/data-structures-and-algorithms-in-web-development/)
+- Алгоритм диффа Virtual DOM (Vue) и оптимизации Nuxt render. [vuejs.org](https://vuejs.org/guide/extras/reactivity-in-depth)[Nuxt](https://nuxt.com/docs/guide/concepts/rendering)
+
+### 6. Алгоритмы для 2D-игр
+
+- A\*, Dijkstra, Jump Point Search. [redblobgames.com](https://www.redblobgames.com/pathfinding/a-star/introduction.html)
+- Простые физические симуляции (Euler / Verlet integrator).
+- Spatial hash / quad-tree для ускорения коллизий. [MDN Web Docs](https://developer.mozilla.org/en-US/docs/Games/Techniques/2D_collision_detection)
+
+### 7. Паттерны оптимизации
+
+- Кэширование результатов (мемоизация, локальныйStorage).
+- Ленивая загрузка (code-splitting, Intersection Observer).
+
+### 8. Практика и «боевые» задачи
+
+- LeetCode «Top 100 Liked», но пишем на JS, а потом переносим в Vue компонент.
+- Мини-игра «Pac-Vue-Man» — используйте A\* и AABB, сразу получите портфолио.
+
+---
+
+## Лайфхаки и «чит-коды»
+
+1. **Визуализируйте.** Смотрите, как ячейки «подсвечиваются» на Visualgo или Red Blob — мозг лучше запоминает картинки. [visualgo.net](https://visualgo.net/en/sorting)[redblobgames.com](https://www.redblobgames.com/pathfinding/a-star/introduction.html)
+2. **«Резиновая уточка».** Объясняйте код игрушке — найдёте неявные шаги алгоритма.
+3. **Готовые шпаргалки.** freeCodeCamp держит краткие конспекты и GIF-анимации пересылок указателей. [freecodecamp.org](https://www.freecodecamp.org/news/learn-data-structures-and-algorithms/)
+4. **Timing API + console.time** — профилируйте JS прямо в devtools, чтобы ощутить стоимость алгоритмов.
+5. **Играйте c Vue DevTools.** Вкладка «Component Updates» покажет, как diff-алгоритм решает, что перерендерить. [vuejs.org](https://vuejs.org/guide/extras/reactivity-in-depth)
+6. **Учите через проекты.** Запишите видео-девлоги (YouTube Shorts) — teaching = learning².
+7. **Мини-хак:** если путь в A\* не нужен каждый кадр, кэшируйте и обновляйте только по изменению карты — +20 % fps на мобильных. [redblobgames.com](https://www.redblobgames.com/pathfinding/a-star/introduction.html)
+
+---
+
+### Что дальше
+
+- Пройдите «Алгоритмы» от freeCodeCamp до раздела Dynamic Programming — это база для интервью. [freecodecamp.org](https://www.freecodecamp.org/news/learn-data-structures-and-algorithms/)
+- Подписывайтесь на рассылки Vue и Nuxt — обновления движка иногда меняют алгоритмы рендера. [Nuxt](https://nuxt.com/docs/guide/concepts/rendering)
+- Раз в месяц решайте одну задачу «чужой» парадигмы (например, графовая) — мозг не застревает.
+
+---
+
+<RelatedTopics
+    :items="[
+        { title: 'Структуры данных', href: '/algoritmy/2-struktury-dannykh' },
+        { title: 'Алгоритмы', href: '/algoritmy/algoritmy' },
+        { title: 'Vue', href: '/vue' },
+    ]"
+/>

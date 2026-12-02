@@ -1,0 +1,51 @@
+---
+title: "Частые вопросы"
+description: "Потому что объекты остаются достижимыми — например, ссылки в замыканиях, глобальных переменных или таймерах. GC не удалит их, если на них ещё есть ссылки. javascript.info"
+tags:
+  - "brauzery"
+  - "garbage-collector"
+  - "voprosy-po-garbage-collector"
+updatedAt: "2026-02-16"
+---
+# Частые вопросы
+
+### ❓ Нужно ли освобождать память вручную?
+
+**Нет — JavaScript делает это сам.** [developer.mozilla.org](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Memory_management)
+
+---
+
+### ❓ Почему тогда бывают утечки памяти?
+
+Потому что объекты остаются **достижимыми** — например, ссылки в замыканиях, глобальных переменных или таймерах. GC не удалит их, если на них ещё есть ссылки. [javascript.info](https://javascript.info/garbage-collection)
+
+---
+
+### ❓ GC тормозит выполнение?
+
+Иногда сборка может вызвать **короткие паузы** (garbage collection pause) — это нормально, но современные движки минимизируют это. [Википедия](https://en.wikipedia.org/wiki/Tracing_garbage_collection)
+
+---
+
+# 🧠 Лайфхаки для разработчика
+
+✔ Удаляй ненужные ссылки (`= null`)  
+✔ Отписывайся от слушателей (`removeEventListener`)  
+✔ Очисти таймеры (`clearTimeout/clearInterval`)  
+✔ Используй слабые коллекции (`WeakMap/WeakSet`) для временных связей [GeeksforGeeks](https://www.geeksforgeeks.org/javascript/garbage-collection-in-javascript/)
+
+---
+
+## 📌 Основная идея
+
+> Сборщик мусора — это автомат, который следит за памятью, находит объекты без ссылок и уничтожает их, чтобы память не переполнялась. [javascript.info](https://javascript.info/garbage-collection)
+
+---
+
+<RelatedTopics
+    :items="[
+        { title: 'Сборщик мусора', href: '/brauzery/garbage-collector/1-sborschik-musora' },
+        { title: 'Утечки памяти', href: '/brauzery/garbage-collector/2-utechki-pamyati' },
+        { title: 'Полный путь загрузки сайта', href: '/brauzery/polnyi-put-zagruzki-saita' },
+    ]"
+/>

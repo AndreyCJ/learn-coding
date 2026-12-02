@@ -1,0 +1,110 @@
+
+<!DOCTYPE html>
+<html>
+<!--
+Start landing page... Look I was sick and got bored...
+I disliked the standard matrix, it's like another take on Princess Lea, but in code...
+So why not use the internet garbage can called emoji...
+-->  
+    <head>
+    <title>Hackerz.org - Comming soon</title> 
+	<link rel="icon" type="image/x-icon" href="favicon.ico">
+        <!-- look I like utf-8 when I'm going to dump
+         a bucket load of email emoji's on you...  
+        -->
+        <meta charset="utf-8">
+        <!-- It's not my "style" to create a seperate style sheet
+        for just a reset of style..It's just a fuck you to your style...
+        -->
+        <style>
+            
+            /* style basic reset to hacker friendly */
+            
+            *{  
+                margin: 0;
+                padding: 0;
+            }
+
+            body {background: black;}
+            canvas {display:block;}
+
+            /* don't get all judgy; once you go black for background, you never go back */
+
+        </style>
+    </head>
+    <body>
+        <h1 style="font-size: 17.7059px;">
+        Hackerz.org<br>
+        </h1>
+        <!-- yes we are taking over the whole body of the page...
+        stop you know I was going to do that because why not?
+        -->
+        <canvas id="c"></canvas>
+        <script>
+	    //<dumb ass rant in code start... >
+            // yes mom I know I've clusterf**ked what was supposed to be a 
+            // static landing page for our email service... 
+            // but you know after several bong hits, it was 00:00 on March 11 and
+            // DST is going to make it 03:00 before I know what happened..
+            //
+            // lets light this candel by geting canvas by id c
+            var c = document.getElementById("c");
+            var ctx = c.getContext("2d");
+        
+            // adaptive full screen of all this crap...
+            // so it looks as bad in full screen 4k, as it does on
+            // the samesung phone..
+            c.height = window.innerHeight;
+            c.width = window.innerWidth;
+
+            // look, the boring standard of this code selects a bunch of chinese characters. 
+            // remember the UFT-8 character set we used above?
+            // yes, embrace the dark side of the matrix, where we replaced boring green shit for 
+            // emojis... 
+            // 
+            // use the below bad examples clue you in on how bad it can get, I think 
+            // this code will create a few new CVEs over it's missuse...
+            //
+            var matrix = [" Hackerz.org "," Coming Soon "];
+            var font_size = 10;
+            // number of columns for the rain
+            var columns = c.width/font_size; 
+            // then we make them an array of drops - one per column
+            var drops = [];
+            // x below is the x coordinate
+            // 1 = y co-ordinate of the drop
+            // same for every drop initially as the start of the load of the page.
+            for(var x = 0; x < columns; x++)
+                drops[x] = 1;
+                // drawing the characters
+                function draw()
+            {
+            // black BG for the canvas
+            // translucent BG to show trail
+            ctx.fillStyle = "rgba(0, 0, 0, 0.04)";
+            ctx.fillRect(0, 0, c.width, c.height);
+
+            ctx.fillStyle = "#FFFFFF"; // white characters
+            ctx.font = font_size + "px arial";
+            // looping over drops
+            for(var i = 0; i < drops.length; i++)
+            {
+                // a random character to print from var matrix
+                var text = matrix[Math.floor(Math.random()*matrix.length)];
+                // x = i*font_size, y = value of drops[i]*font_size
+                ctx.fillText(text, i*font_size, drops[i]*font_size);
+
+                // sending the drop back to the top randomly after it has crossed the screen
+                // adding a randomness to the reset to make the drops scattered on the Y axis
+                if(drops[i]*font_size > c.height && Math.random() > 0.975)
+                    drops[i] = 0;
+
+                // incrementing Y coordinate
+                drops[i]++;
+            }
+        }
+        setInterval(draw,50);
+        </script>
+    </body>
+</html>
+
