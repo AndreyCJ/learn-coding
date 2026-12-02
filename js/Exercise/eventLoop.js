@@ -42,18 +42,28 @@ function task2() {
   // micro - 1, 3, 5, 6, 4, 7
 }
 
-function task3(){
-    Promise.resolve()
-      .then(() => console.log(1))
-      .then(() => console.log(2))
-      .catch(() => console.log(3))
-      .then(() => console.log(4))
+function task3() {
+  Promise.resolve()
+    .then(() => console.log(1))
+    .then(() => console.log(2))
+    .catch(() => console.log(3))
+    .then(() => console.log(4));
 
-    Promise.reject()
-      .then(() => console.log(5))
-      .then(() => console.log(6))
-      .catch(() => console.log(7))
-      .then(() => console.log(8))
+  Promise.reject()
+    .then(() => console.log(5))
+    .then(() => console.log(6))
+    .catch(() => console.log(7))
+    .then(() => console.log(8));
+}
+
+function task4() {
+  console.log(1);
+  setTimeout(() => console.log(2));
+  Promise.reject(3).catch(console.log);
+  new Promise((resolve) => setTimeout(resolve)).then(() => console.log(4));
+  Promise.resolve(5).then(console.log);
+  console.log(6);
+  setTimeout(() => console.log(7), 0);
 }
 
 task3();

@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.data/
+coverage/
+.stryker-tmp/
+reports/
+playwright-report/
+test-results/
+.env
+.omc/
+TZ.md

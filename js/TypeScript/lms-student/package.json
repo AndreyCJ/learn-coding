@@ -1,0 +1,37 @@
+{
+  "name": "online-school-legacy-testing-masterclass",
+  "private": true,
+  "version": "1.0.0",
+  "workspaces": [
+    "packages/shared",
+    "packages/db",
+    "packages/server",
+    "packages/client"
+  ],
+  "scripts": {
+    "dev": "node scripts/db-up-if-needed.mjs && node scripts/seed.mjs && concurrently \"npm run dev --workspace=packages/server\" \"npm run dev --workspace=packages/client\"",
+    "build": "npm run build --workspaces --if-present",
+    "test": "npm run test --workspace=packages/shared && npm run test --workspace=packages/db && npm run test --workspace=packages/server && npm run test --workspace=packages/client",
+    "test:coverage": "npm run test:coverage --workspaces --if-present",
+    "test:mutation": "npm run test:mutation --workspace=packages/server",
+    "test:e2e": "playwright test",
+    "ci:gate": "node scripts/ci-gate.mjs",
+    "db:migrate": "node scripts/db-migrate.mjs",
+    "seed": "node scripts/seed.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0",
+    "concurrently": "^9.1.0",
+    "pg": "^8.13.1",
+    "better-sqlite3": "^12.4.1",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "overrides": {
+    "@types/express": "^4.17.25",
+    "@types/express-serve-static-core": "^4.19.6"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://raw.githubusercontent.com/stryker-mutator/stryker4s/master/stryker4s.schema.json",
+  "packageManager": "npm",
+  "testRunner": "vitest",
+  "mutate": [
+    "src/checkGroupOrderRefund.ts",
+    "src/computeRefundEligibility.ts",
+    "!src/**/__tests__/**"
+  ],
+  "vitest": {
+    "configFile": "vitest.config.ts"
+  },
+  "thresholds": {
+    "high": 80,
+    "low": 60,
+    "break": null
+  },
+  "reporters": ["clear-text", "progress", "json"],
+  "timeoutMS": 60000,
+  "concurrency": 1
+}
